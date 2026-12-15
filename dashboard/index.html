@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>团长经营诊断台 · 社区团购</title>
+<style>
+:root{
+  --bg:#fbf9f4; --card:#fffdf9; --ink:#1a1714; --muted:#5c554c; --sub:#8c8478;
+  --line:#e3dccf; --line2:#efe9dd;
+  --green:#2f6b4f; --green-soft:#eef5f0; --yellow:#8a5a12; --yellow-soft:#fbf3e2;
+  --red:#9a2f1f; --red-soft:#fbeee9;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--green)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
+.top-inner{display:flex;align-items:center;justify-content:space-between;height:54px;gap:10px;flex-wrap:wrap}
+.brand{font-size:14px;text-decoration:none;font-weight:600;white-space:nowrap}
+.top-tag{font-size:12px;color:var(--sub)}
+.go{margin-left:auto;font-size:13px;text-decoration:none;color:var(--muted)}
+
+.hero{padding:30px 0 22px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--green);font-weight:600;margin-bottom:8px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.25;letter-spacing:-.5px}
+.lead{margin-top:10px;color:var(--muted);font-size:14px;max-width:60ch}
+.presets{margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.presets button{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:5px 12px;border-radius:999px;font-size:12px;cursor:pointer;
+}
+.presets button:hover{border-color:var(--green);color:var(--green)}
+
+.grid{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:20px;padding:22px 0}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 16px}
+h2{font-size:15px;margin-bottom:12px;letter-spacing:.02em}
+h3{font-size:13px;margin-bottom:8px;color:var(--muted);font-weight:600}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+@media (max-width:520px){.fields{grid-template-columns:1fr}}
+.field{display:block}
+.field span{display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px}
+.field .row{display:flex;align-items:baseline;gap:4px}
+.field input{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;background:#fff;
+  padding:7px 8px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);
+  transition:border-color .15s, box-shadow .15s;
+}
+.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.field em{font-style:normal;font-size:11.5px;color:var(--sub);white-space:nowrap}
+.actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.actions button{
+  border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;
+  padding:7px 12px;font-size:12.5px;cursor:pointer;
+}
+.actions button:hover{border-color:var(--green);color:var(--green)}
+.hint{margin-top:10px;font-size:11.5px;color:var(--sub)}
+
+.results{display:flex;flex-direction:column;gap:16px}
+.score-row{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.score{font-size:42px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:14px;color:var(--sub);font-weight:400;margin-left:3px}
+.level{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:4px}
+.level small{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:2px}
+.lv-good{background:var(--green-soft);color:var(--green)}
+.lv-warn{background:var(--yellow-soft);color:var(--yellow)}
+.lv-bad{background:var(--red-soft);color:var(--red)}
+
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:#fff}
+.kpi .k{font-size:11.5px;color:var(--sub);margin-bottom:2px}
+.kpi .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:11px;font-weight:400;color:var(--sub)}
+.kpi.red{background:var(--red-soft);border-color:#f0d5cc}
+.kpi.yellow{background:var(--yellow-soft);border-color:#efdfbd}
+
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#f3eee5}
+.bar > div{height:100%;min-width:0;transition:width .2s}
+.seg-cost{background:#c9b28a}
+.seg-loss{background:#d98b70}
+.seg-other{background:#d9c07a}
+.seg-net{background:#4f8a6a}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.note{font-size:12px;color:var(--sub);margin-top:6px}
+
+.diag ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.diag li{border-left:3px solid var(--line);padding:7px 10px;background:#fff;border-radius:0 7px 7px 0;font-size:12.5px}
+.diag li .t{font-weight:650;margin-right:6px}
+.diag li.good{border-left-color:var(--green)}
+.diag li.warn{border-left-color:#c1902a}
+.diag li.bad{border-left-color:#b5432f}
+.diag li .n{color:var(--sub);font-size:12px}
+
+.onething p{font-size:13px;background:var(--green-soft);border:1px solid #d5e5da;border-radius:8px;padding:10px 12px;color:#214d38}
+.onething p.bad{background:var(--red-soft);border-color:#f0d5cc;color:#7c2a1d}
+.onething p.warn{background:var(--yellow-soft);border-color:#efdfbd;color:#6b4d17}
+
+.rules{margin:6px 0 26px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 16px}
+.rules summary{cursor:pointer;font-size:13px;padding:12px 0;color:var(--muted)}
+.rules table{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0 14px}
+.rules th,.rules td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.rules th{background:#f7f3ea;font-weight:600}
+.rules p{font-size:12px;color:var(--sub);margin-bottom:12px}
+
+footer{border-top:1px solid var(--line);padding:16px 0 26px;font-size:11.5px;color:var(--sub)}
+@media print{
+  .top,.presets,.actions,.go{display:none!important}
+  body{background:#fff}
+  .panel{border-color:#ccc;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html">← 社区团购 · 项目页</a>
+    <span class="top-tag">演示版 · 规则版诊断</span>
+    <a class="go" href="index.html">看知识库</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">团长经营诊断台</p>
+    <h1>这个月，你的团到底赚没赚？</h1>
+    <p class="lead">改任意一个数字，右边立刻重算：钱去哪了、哪一项在亮红灯、下一步该做什么。</p>
+    <div class="presets">
+      <span>填个示例：</span>
+      <button type="button" data-preset="healthy">典型团长</button>
+      <button type="button" data-preset="starter">起步期</button>
+      <button type="button" data-preset="loss">亏损团</button>
+      <span>（示例数字，可随意改）</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-label="数据输入">
+      <h2>你的数据（每月）</h2>
+      <div class="fields">
+        <label class="field"><span>月流水 GMV</span><div class="row"><input id="gmv" type="number" min="0" step="100" value="30000"><em>元</em></div></label>
+        <label class="field"><span>进货成本</span><div class="row"><input id="cost" type="number" min="0" step="100" value="21000"><em>元</em></div></label>
+        <label class="field"><span>损耗金额</span><div class="row"><input id="loss" type="number" min="0" step="50" value="900"><em>元</em></div></label>
+        <label class="field"><span>其他费用（配送/包装/平台）</span><div class="row"><input id="other" type="number" min="0" step="50" value="2400"><em>元</em></div></label>
+        <label class="field"><span>月开团次数</span><div class="row"><input id="groups" type="number" min="1" step="1" value="8"><em>团</em></div></label>
+        <label class="field"><span>群人数</span><div class="row"><input id="groupSize" type="number" min="1" step="10" value="380"><em>人</em></div></label>
+        <label class="field"><span>跟团人数（当月≥1次）</span><div class="row"><input id="buyers" type="number" min="0" step="5" value="220"><em>人</em></div></label>
+        <label class="field"><span>复购人数（当月≥2次）</span><div class="row"><input id="repeat" type="number" min="0" step="5" value="88"><em>人</em></div></label>
+        <label class="field"><span>月耗时</span><div class="row"><input id="hours" type="number" min="0" step="5" value="40"><em>小时</em></div></label>
+        <label class="field"><span>期望时薪</span><div class="row"><input id="targetHourly" type="number" min="0" step="5" value="30"><em>元/小时</em></div></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="copyBtn">复制诊断文本</button>
+        <button type="button" id="printBtn">打印 / 存 PDF</button>
+      </div>
+      <p class="hint">数字只在本页计算，不上传。示例仅为演示，不代表行业基准。</p>
+    </section>
+
+    <section class="panel results" aria-live="polite">
+      <div class="score-row">
+        <div class="score"><span id="score">--</span><small>/ 100</small></div>
+        <div class="level lv-warn" id="level">—</div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi" id="kpi-net"><div class="k">净利</div><div class="v" id="net">—</div></div>
+        <div class="kpi" id="kpi-netmargin"><div class="k">净利率</div><div class="v" id="netMargin">—</div></div>
+        <div class="kpi" id="kpi-gross"><div class="k">毛利率</div><div class="v" id="grossMargin">—</div></div>
+        <div class="kpi" id="kpi-loss"><div class="k">损耗率</div><div class="v" id="lossRate">—</div></div>
+        <div class="kpi" id="kpi-repeat"><div class="k">复购率</div><div class="v" id="repeatRate">—</div></div>
+        <div class="kpi" id="kpi-hour"><div class="k">净利 / 小时</div><div class="v" id="hourly">—</div></div>
+        <div class="kpi"><div class="k">单团净利</div><div class="v" id="perGroup">—</div></div>
+        <div class="kpi"><div class="k">人均消费</div><div class="v" id="perBuyer">—</div></div>
+        <div class="kpi"><div class="k">群 → 跟团率</div><div class="v" id="joinRate">—</div></div>
+      </div>
+
+      <div>
+        <h3>钱去哪了 <span style="font-weight:400">（占月流水）</span></h3>
+        <div class="bar" id="costBar" aria-hidden="true">
+          <div class="seg-cost"></div><div class="seg-loss"></div><div class="seg-other"></div><div class="seg-net"></div>
+        </div>
+        <div class="legend" id="costLegend"></div>
+        <p class="note" id="moneyNote"></p>
+      </div>
+
+      <div class="diag">
+        <h3>诊断</h3>
+        <ul id="diagList"></ul>
+      </div>
+
+      <div class="onething">
+        <h3>如果只改一件事</h3>
+        <p id="oneThing">—</p>
+      </div>
+    </section>
+  </div>
+
+  <details class="rules">
+    <summary>口径与判定规则（点开）</summary>
+    <table>
+      <thead><tr><th>维度</th><th>指标</th><th>绿</th><th>黄</th><th>红</th></tr></thead>
+      <tbody>
+        <tr><td>盈利</td><td>净利率</td><td>≥ 15%</td><td>8% – 15%</td><td>&lt; 8%</td></tr>
+        <tr><td>成本</td><td>毛利率</td><td>≥ 30%</td><td>20% – 30%</td><td>&lt; 20%</td></tr>
+        <tr><td>损耗</td><td>损耗率 = 损耗 ÷ 进货成本</td><td>≤ 3%</td><td>3% – 8%</td><td>&gt; 8%</td></tr>
+        <tr><td>留存</td><td>复购率 = 当月买≥2次 ÷ 跟团人数</td><td>≥ 40%</td><td>20% – 40%</td><td>&lt; 20%</td></tr>
+        <tr><td>效率</td><td>净利/小时 ÷ 期望时薪</td><td>≥ 1.0</td><td>0.5 – 1.0</td><td>&lt; 0.5</td></tr>
+      </tbody>
+    </table>
+    <p>每维 20 分（绿 20 / 黄 10 / 红 0），合计 100。≥80 健康、50–79 需关注、&lt;50 高风险。</p>
+    <p>口径来源：本项目的知识库（模块 08 的数据口径）与主办手册。阈值是<b>演示用</b>，不是行业定律；库中行业数字均为公开资料推算，未经验证。</p>
+  </details>
+
+  <footer>
+    社区团购 · 团长经营诊断台 — 演示版，纯前端、数字只在本地计算。诊断是规则推演，不构成经营建议。
+    <br>数据口径与知识库见项目页 · 2026-12
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var ids = ["gmv","cost","loss","other","groups","groupSize","buyers","repeat","hours","targetHourly"];
+  var presets = {
+    healthy: {gmv:30000,cost:21000,loss:900,other:2400,groups:8,groupSize:380,buyers:220,repeat:88,hours:40,targetHourly:30},
+    starter: {gmv:12000,cost:9000,loss:700,other:1200,groups:4,groupSize:180,buyers:70,repeat:12,hours:40,targetHourly:30},
+    loss:    {gmv:8000, cost:6800,loss:800,other:1900,groups:4,groupSize:150,buyers:50,repeat:8,hours:30,targetHourly:30}
+  };
+  function $(id){ return document.getElementById(id); }
+  function num(v){ var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+  function money(n){ return (n<0?"-":"") + "¥" + Math.round(Math.abs(n)).toLocaleString("zh-CN"); }
+  function pct(x){ return (x*100).toFixed(1) + "%"; }
+  function clampPct(x, max){ return Math.max(0, Math.min(max||1, x)); }
+
+  function compute(){
+    var v = {};
+    ids.forEach(function(k){ v[k] = num($(k).value); });
+    var gross = v.gmv - v.cost;
+    var net = gross - v.loss - v.other;
+    var grossMargin = v.gmv ? gross / v.gmv : 0;
+    var netMargin = v.gmv ? net / v.gmv : 0;
+    var lossRate = v.cost ? v.loss / v.cost : 0;
+    var repeatRate = v.buyers ? v.repeat / v.buyers : 0;
+    var hourly = v.hours ? net / v.hours : 0;
+    var perGroup = v.groups ? net / v.groups : 0;
+    var perBuyer = v.buyers ? v.gmv / v.buyers : 0;
+    var joinRate = v.groupSize ? v.buyers / v.groupSize : 0;
+
+    // ---- KPI text
+    $("net").textContent = money(net);
+    $("netMargin").textContent = pct(netMargin);
+    $("grossMargin").textContent = pct(grossMargin);
+    $("lossRate").textContent = pct(lossRate);
+    $("repeatRate").textContent = pct(repeatRate);
+    $("hourly").textContent = "¥" + (Math.round(hourly)).toLocaleString("zh-CN");
+    $("perGroup").textContent = money(perGroup);
+    $("perBuyer").textContent = money(perBuyer);
+    $("joinRate").textContent = pct(joinRate);
+
+    // ---- dimensions
+    function dim(title, key, valueText, condition, status) { return {title:title, key:key, value:valueText, condition:condition, status:status}; }
+    var dims = [];
+
+    var sProfit = netMargin >= 0.15 ? "good" : (netMargin >= 0.08 ? "warn" : "bad");
+    dims.push(dim("盈利","净利率 "+pct(netMargin),
+      net>=0 ? "净利率 "+pct(netMargin) : "这个月亏了 "+money(net),
+      "", sProfit));
+
+    var sCost = grossMargin >= 0.30 ? "good" : (grossMargin >= 0.20 ? "warn" : "bad");
+    dims.push(dim("成本","毛利率 "+pct(grossMargin),"", "", sCost));
+
+    var sLoss = lossRate <= 0.03 ? "good" : (lossRate <= 0.08 ? "warn" : "bad");
+    dims.push(dim("损耗","损耗率 "+pct(lossRate),"", "", sLoss));
+
+    var sRepeat = repeatRate >= 0.40 ? "good" : (repeatRate >= 0.20 ? "warn" : "bad");
+    dims.push(dim("留存","复购率 "+pct(repeatRate),"", "", sRepeat));
+
+    var sEff = (v.targetHourly>0 && hourly >= v.targetHourly) ? "good" : ((v.targetHourly>0 && hourly >= v.targetHourly*0.5) ? "warn" : "bad");
+    dims.push(dim("效率","净利/小时 ¥"+Math.round(hourly),"", "", sEff));
+
+    var score = 0;
+    dims.forEach(function(d){ score += d.status==="good"?20:(d.status==="warn"?10:0); });
+    $("score").textContent = score;
+    var lv = $("level");
+    lv.className = "level " + (score>=80 ? "lv-good" : (score>=50 ? "lv-warn" : "lv-bad"));
+    lv.textContent = score>=80 ? "健康" : (score>=50 ? "需关注" : "高风险");
+    lv.title = "每维 20 分：绿 20 / 黄 10 / 红 0";
+
+    // KPI color hints
+    mark("kpi-netmargin", sProfit); mark("kpi-gross", sCost); mark("kpi-loss", sLoss);
+    mark("kpi-repeat", sRepeat); mark("kpi-hour", sEff);
+
+    // ---- money bar
+    var segs = [["seg-cost","进货成本", v.cost],["seg-loss","损耗", v.loss],["seg-other","其他费用", v.other],["seg-net","净利", Math.max(net,0)]];
+    var denom = v.gmv > 0 ? v.gmv : 1;
+    var bar = $("costBar").children;
+    var totalShown = v.cost + v.loss + v.other + Math.max(net,0);
+    if (totalShown > denom) denom = totalShown;
+    for (var i=0;i<segs.length;i++){
+      var w = denom>0 ? (segs[i][2]/denom*100) : 0;
+      if (i===3 && net<0) w = 0;
+      bar[i].style.width = Math.max(0, Math.min(100, w)) + "%";
+    }
+    $("costLegend").innerHTML = segs.map(function(s){
+      return '<span><i style="background:' + ({ "seg-cost":"#c9b28a","seg-loss":"#d98b70","seg-other":"#d9c07a","seg-net":"#4f8a6a"}[s[0]]) + '"></i>' + s[1] + ' ' + money(s[2]) + '</span>';
+    }).join("");
+    $("moneyNote").textContent = net>=0
+      ? "净利 = 流水 − 进货 − 损耗 − 其他费用。"
+      : "本月亏损 " + money(-net) + "：支出已经超过流水。先止血，再谈增长。";
+
+    // ---- diagnosis
+    var D = {
+      good: "保持。",
+      warn: "需要关注。",
+      bad: "警报。"
+    };
+    function needFor(margin, base, targets){ /* 把某指标拉到目标值还差多少钱 */ return null; }
+    var items = [];
+
+    // 盈利
+    if (sProfit==="good") items.push(["good","盈利", "净利率 "+pct(netMargin)+"（≥15%）。"]);
+    else {
+      var gapProfit = Math.max(0, v.gmv*0.08 - net);
+      items.push([sProfit,"盈利", "净利率 "+pct(netMargin)+"。回到 8%，本月净利还差 " + money(gapProfit) + "。"]);
+    }
+    // 成本
+    if (sCost==="good") items.push(["good","成本", "毛利率 "+pct(grossMargin)+"，进货成本占流水 "+pct(v.gmv?v.cost/v.gmv:0)+"。"]);
+    else {
+      var needCut = Math.max(0, v.cost - v.gmv*0.80);
+      items.push([sCost,"成本", "毛利率 "+pct(grossMargin)+"（<20% 警戒）。回到 20%，进货成本需降 " + money(needCut) + "。"]);
+    }
+    // 损耗
+    if (sLoss==="good") items.push(["good","损耗", "损耗率 "+pct(lossRate)+"，在 3% 以内。"]);
+    else {
+      var cut = Math.max(0, v.loss - v.cost*0.03);
+      items.push([sLoss,"损耗", "损耗率 "+pct(lossRate)+"（>8% 警戒）。降到 3%，本月可少损 " + money(cut) + "。"]);
+    }
+    // 留存
+    if (sRepeat==="good") items.push(["good","留存", "复购率 "+pct(repeatRate)+"（≥40%）。"]);
+    else {
+      var need = Math.max(0, Math.ceil(v.buyers*0.4) - v.repeat);
+      items.push([sRepeat,"留存", "复购率 "+pct(repeatRate)+"，"+v.buyers+" 个跟团客里只有 "+v.repeat+" 个复购；提到 40% 需多 "+need+" 个稳定客。"]);
+    }
+    // 效率
+    if (sEff==="good") items.push(["good","效率", "净利/小时 ¥"+Math.round(hourly)+"，≥ 你的期望 ¥"+v.targetHourly+"。"]);
+    else {
+      var gapEff = Math.max(0, v.targetHourly*v.hours - net);
+      items.push([sEff,"效率", "净利/小时 ¥"+Math.round(hourly)+"（期望 ¥"+v.targetHourly+"）；每月 "+v.hours+" 小时，差 " + money(gapEff) + "。"]);
+    }
+    // 群→跟团（不算分）
+    if (v.groupSize>0 && joinRate < 0.30) {
+      items.push(["warn","活跃", "群→跟团率 "+pct(joinRate)+"（"+v.buyers+"/"+v.groupSize+"）偏低；这是拉新/唤醒的问题，不是折扣问题。"]);
+    }
+
+    var order = {bad:0,warn:1,good:2};
+    items.sort(function(a,b){ return order[a[0]]-order[b[0]]; });
+    $("diagList").innerHTML = items.map(function(it){
+      var cls = it[0]==="bad" ? "bad" : (it[0]==="warn" ? "warn" : "good");
+      return '<li class="' + cls + '"><span class="t">' + it[1] + '</span><span class="n">' + it[2] + '</span></li>';
+    }).join("");
+
+    // ---- one thing
+    var worst = dims.slice().sort(function(a,b){
+      var order2 = {bad:0,warn:1,good:2};
+      return order2[a.status]-order2[b.status];
+    })[0];
+    var p = $("oneThing");
+    var cls2 = "good", text;
+    if (worst.status==="bad" || worst.status==="warn") {
+      cls2 = worst.status;
+      if (worst.title==="成本") {
+        text = "先砍成本：进货成本要降 " + money(Math.max(0, v.cost - v.gmv*0.80)) + " 才能把毛利率拉回 20%。重谈主力 SKU 进价、换供应商、先停低毛利品类（模块 01 / 04）。";
+      } else if (worst.title==="损耗") {
+        text = "先砍损耗：降到 3% 可少损 " + money(Math.max(0, v.loss - v.cost*0.03)) + "。按品类盯（水果 3–5% / 蔬菜 5–8% / 肉禽 2–3%），查冷链、临期、退换（模块 05 / 07）。";
+      } else if (worst.title==="留存") {
+        text = "先修复购：复购率 " + pct(repeatRate) + "（<20%）。复盘售后有没有过夜、群有没有停、选品是不是忽高忽低（模块 03 / 07）。";
+      } else if (worst.title==="效率") {
+        text = "先提时薪：净利/小时 ¥" + Math.round(hourly) + "（期望 ¥" + v.targetHourly + "）。减少低效团次、合并配送、用接龙工具（模块 08）。";
+      } else {
+        text = "先保盈利：净利率 " + pct(netMargin) + "。把净利做到 8% 还差 " + money(Math.max(0, v.gmv*0.08 - net)) + "；和本页的亏损科目一起看。";
+      }
+    } else {
+      cls2 = "good";
+      text = "全绿。保持——然后盯住波动：损耗率、复购率、净利/小时三者的周变化，比这个月的高分更重要。";
+    }
+    p.className = cls2;
+    p.textContent = text;
+
+    window.__report = buildText(v, gross, net, grossMargin, netMargin, lossRate, repeatRate, hourly, perGroup, perBuyer, joinRate, score, dims, items, text);
+    return v;
+  }
+
+  function mark(id, status){
+    var el = $(id); if(!el) return;
+    el.classList.remove("red","yellow");
+    if (status==="bad") el.classList.add("red");
+    else if (status==="warn") el.classList.add("yellow");
+  }
+
+  function buildText(v, gross, net, gm, nm, lr, rr, hourly, pg, pb, jr, score, dims, items, oneThing){
+    var lines = [];
+    lines.push("【社区团购 · 团长经营诊断】");
+    lines.push("月流水 " + money(v.gmv) + " ｜ 进货 " + money(v.cost) + " ｜ 损耗 " + money(v.loss) + " ｜ 其他费用 " + money(v.other));
+    lines.push("");
+    lines.push("净利 " + money(net) + " ｜ 净利率 " + pct(nm) + " ｜ 毛利率 " + pct(gm));
+    lines.push("损耗率 " + pct(lr) + " ｜ 复购率 " + pct(rr) + " ｜ 净利/小时 " + money(hourly));
+    lines.push("单团净利 " + money(pg) + " ｜ 人均消费 " + money(pb) + " ｜ 群→跟团 " + pct(jr));
+    lines.push("诊断评分 " + score + "/100");
+    lines.push("");
+    items.forEach(function(it){ lines.push("· [" + ({bad:"红",warn:"黄",good:"绿"}[it[0]]) + "] " + it[1] + "：" + it[2]); });
+    lines.push("");
+    lines.push("如果只改一件事：" + oneThing);
+    lines.push("");
+    lines.push("（演示版：规则推演，不构成经营建议；示例数字可自行替换）");
+    return lines.join("\n");
+  }
+
+  ids.forEach(function(k){ $(k).addEventListener("input", compute); });
+  Object.keys(presets).forEach(function(name){
+    document.querySelectorAll('[data-preset="' + name + '"]').forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var p = presets[name];
+        ids.forEach(function(k){ $(k).value = p[k]; });
+        compute();
+        window.scrollTo({top: 0, behavior: "smooth"});
+      });
+    });
+  });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+  $("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    var text = window.__report || "";
+    function done(){ var old = btn.textContent; btn.textContent = "已复制"; setTimeout(function(){ btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && text) { navigator.clipboard.writeText(text).then(done, done); }
+    else {
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e) {}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  compute();
+})();
+</script>
+</body>
+</html>

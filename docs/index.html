@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社区团购 · 团长经营诊断</title>
+<meta name="description" content="10 个模块的社区团购运营知识库，加一个能输入数据、即时出诊断的看板。">
+<meta property="og:title" content="社区团购 · 团长经营诊断">
+<meta property="og:description" content="社区团购全链路知识库 + 可操作的团长经营诊断台。">
+<meta property="og:type" content="article">
+<style>
+/* 基础 tokens（与 editorial.css 兼容，作为兜底） */
+:root{
+  --bg:#fbf9f4; --card:#fffdf9; --card2:#f7f3ea;
+  --text:#1a1714; --muted:#5c554c; --sub:#8c8478;
+  --line:#e3dccf; --line2:#efe9dd;
+  --brand:#9a3412; --brand-soft:#f8ede5; --brand-line:#e6cebf;
+  --cheap:#3f6a3c; --dear:#9a3412;
+  --warn:#92600a; --warn-soft:#fbf3e2; --warn-line:#e8d5ab;
+  --radius:0px;
+  --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+html[data-theme="dark"]{
+  --bg:#14110e; --card:#1a1613; --card2:#201b17;
+  --text:#ece5dc; --muted:#a89d90; --sub:#7d7367;
+  --line:#332b24; --line2:#271f1a;
+  --brand:#e08b5c; --brand-soft:#2a1a12; --brand-line:#4a2c1c;
+  --cheap:#7ba86f; --dear:#e08b5c;
+  --warn:#e0b35c; --warn-soft:#2a2114; --warn-line:#4a3a17;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--sans); background:var(--bg); color:var(--text);
+  line-height:1.72; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hd{display:flex;align-items:center;justify-content:space-between;height:56px;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{
+  width:30px;height:30px;border:1px solid var(--brand-line);color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  font-family:var(--serif);
+}
+.logo h1{font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:-.2px;white-space:nowrap}
+.logo p{font-size:11px;color:var(--sub);white-space:nowrap}
+.hd-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.stamp{font-size:11.5px;color:var(--sub);text-align:right;line-height:1.35}
+.icon-btn{
+  width:32px;height:32px;border:1px solid var(--line);background:transparent;color:var(--muted);
+  cursor:pointer;font-size:14px;line-height:1;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--sub)}
+
+/* hero */
+.hero{padding:34px 0 26px;border-bottom:1px solid var(--line)}
+.tagline{
+  display:inline-block;font-size:10.5px;letter-spacing:.08em;color:var(--brand);
+  border:1px solid var(--brand-line);padding:2px 8px;margin-bottom:14px;
+}
+.hero h2{
+  font-family:var(--serif);font-size:32px;font-weight:500;line-height:1.3;
+  letter-spacing:-.4px;max-width:22ch;
+}
+.hero h2 em{font-style:italic;color:var(--brand)}
+.hero .lead{font-size:14px;color:var(--muted);margin-top:14px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;border-top:1px solid var(--line)}
+.kpi{padding:13px 0 0}
+.kpi+.kpi{border-left:1px solid var(--line);padding-left:18px}
+.kpi .k{font-size:10.5px;color:var(--sub);letter-spacing:.05em}
+.kpi .v{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:-.5px;line-height:1.25}
+.kpi .s{font-size:10.5px;color:var(--sub)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:46px;padding:32px 0 10px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-bottom:20px}
+nav.toc .t{font-size:10.5px;color:var(--sub);letter-spacing:.07em;margin-bottom:9px}
+nav.toc a{
+  display:block;font-size:12.5px;color:var(--muted);text-decoration:none;
+  padding:3px 0 3px 10px;border-left:1px solid var(--line2);line-height:1.5;
+}
+nav.toc a:hover{color:var(--brand);border-left-color:var(--brand)}
+nav.toc a.lv3{padding-left:22px;font-size:12px;color:var(--sub)}
+nav.toc a.on{color:var(--brand);border-left-color:var(--brand);font-weight:600}
+
+/* article */
+article{min-width:0;padding-bottom:40px}
+article h1{display:none}
+article h2{
+  font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:-.2px;
+  margin:38px 0 12px;padding-top:14px;border-top:1px solid var(--line);
+}
+article h2:first-child{margin-top:0;padding-top:0;border-top:none}
+article h3{font-size:15px;font-weight:650;margin:24px 0 8px;letter-spacing:-.1px}
+article h4{font-size:13.5px;font-weight:650;margin:18px 0 6px;color:var(--muted)}
+article p{margin:11px 0;font-size:14px}
+article strong{font-weight:650}
+article em{font-style:italic}
+article a{color:var(--brand);text-decoration:none;border-bottom:1px solid var(--brand-line)}
+article a:hover{border-bottom-color:var(--brand)}
+article ul,article ol{margin:11px 0 11px 22px;font-size:14px}
+article li{margin:4px 0}
+article blockquote{
+  margin:14px 0;padding:10px 16px;border-left:3px solid var(--brand-line);
+  background:var(--card2);color:var(--muted);font-size:13.5px;
+}
+article blockquote p{margin:0}
+article code{
+  font-family:var(--mono);font-size:12.5px;background:var(--card2);
+  padding:1px 5px;border:1px solid var(--line2);
+}
+article pre{
+  background:var(--card2);border:1px solid var(--line2);padding:12px 14px;
+  overflow:auto;margin:14px 0;
+}
+article pre code{border:none;background:none;padding:0;font-size:12.5px;line-height:1.7}
+article hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+article table{
+  width:100%;border-collapse:collapse;margin:16px 0;font-size:12.5px;
+  display:block;overflow-x:auto;white-space:nowrap;
+}
+article thead th{
+  text-align:left;font-weight:650;color:var(--muted);font-size:11px;
+  letter-spacing:.03em;border-bottom:1px solid var(--text);padding:7px 12px 7px 0;
+}
+article tbody td{border-bottom:1px solid var(--line2);padding:7px 12px 7px 0;vertical-align:top}
+article tbody tr:hover{background:var(--card2)}
+
+/* footer */
+.foot{margin-top:40px;padding:18px 0 30px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);line-height:1.8}
+.foot b{color:var(--muted);font-weight:600}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);margin-bottom:18px}
+  nav.toc .t{margin-top:4px}
+  .hero h2{font-size:24px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:none;padding-left:0}
+  article table{white-space:normal}
+}
+</style>
+<!-- 统一主题：构建时内联 -->
+<style>
+/* ============================================================================
+   Editorial · 全站统一主题（跨项目复用）
+   ----------------------------------------------------------------------------
+   参考：Stripe Press / 严肃财经媒体的数据版式
+   判决：衬线标题 + 暖纸底 + hairline 分隔 + 无框无影 + 砖红唯一强调
+
+   【使用方式】
+     在页面 head 末尾引用：link rel="stylesheet" href="themes/editorial.css"
+     （即排在页面基础 style **之后**，否则布局规则被基础样式覆盖，
+     会出现"配色生效、布局没生效"的半生效现象）
+     构建单文件时由 build_demo.py 内联替换。
+
+   【只改 tokens，不改结构】
+     结构（栅格、卡片布局）在页面基础样式里；本文件负责皮肤与排版。
+     新站点直接抄本文件，不要 fork 出第二份。
+
+   【核心 tokens】
+     底色  --bg #fbf9f4（暖纸）      --card #fffdf9      --card2 #f7f3ea
+     文字  --text #1a1714            --muted #5c554c     --sub #8c8478
+     分隔  --line #e3dccf            --line2 #efe9dd     （全部 1px hairline）
+     强调  --brand #9a3412（砖红）   --brand-soft #f8ede5 --brand-line #e6cebf
+     涨跌  --cheap #3f6a3c           --dear #9a3412
+     字体  --chart-font: Georgia / Times New Roman / Songti SC  ← 图表也跟随
+     形状  --radius: 0px             --shadow: none      （零圆角、零投影）
+
+   【本主题接管的组件】
+     header 底边        .logo h1 / .logo-badge          .hero h2（衬线 27px）
+     .kpis / .kpi       （无框、左 hairline 竖分）       .dist
+     .caliber           （透明底 + 左 3px 砖红）
+     .chip              （下划线条目式，选中砖红下划线）  .search input / .sel
+     .grid / .card      （三栏报纸式，底部 hairline）     .nm（衬线品名）
+     .badge             （透明底 + 1px 描边）            .price .n（衬线数字）
+     .qbars .dot        （圆点刻度，0% 也可见）
+     .tag               （透明底 + 1px 描边）
+     .modal / .mhd / .mkpi / .loc*                      .foot
+
+   【与样式相关的坑】
+     1) 选择器必须写 html[data-theme="light"], html[data-theme="dark"]
+        才有 (0,1,1) 特异性，压得过基础样式的 :root (0,1,0)。
+     2) 主题里的 <link> 若写在基础 <style> 之前，只会生效变量、不生效布局。
+     3) 图表颜色由页面读 CSS 变量（--brand/--line/--sub/--text/--line2），
+        所以换主题不必改 JS；新增图表时也照此办理。
+   ============================================================================ */
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: none;
+  --shadow-lg: none;
+  --bg: #fbf9f4;
+  --card: #fffdf9;
+  --card2: #f7f3ea;
+  --text: #1a1714;
+  --muted: #5c554c;
+  --sub: #8c8478;
+  --line: #e3dccf;
+  --line2: #efe9dd;
+  --brand: #9a3412;
+  --brand-soft: #f8ede5;
+  --brand-line: #e6cebf;
+  --cheap: #3f6a3c;
+  --cheap-soft: #eef3ec;
+  --dear: #9a3412;
+  --dear-soft: #f8ede5;
+  --warn: #92600a;
+  --warn-soft: #fbf3e2;
+  --warn-line: #e8d5ab;
+  --chart-font: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+}
+
+/* 暗色token 必须单独定义：上面那个 combined 选择器给的是浅色值，
+   若不补这一块，会把浅色强加到 dark 主题上（表现为"点切换没反应"），
+   因为两者特异性相同、主题样式位置更靠后，会压住页面自带的 dark 块。 */
+html[data-theme="dark"] {
+  --bg: #14110e;
+  --card: #1a1613;
+  --card2: #201b17;
+  --text: #ece5dc;
+  --muted: #a89d90;
+  --sub: #7d7367;
+  --line: #332b24;
+  --line2: #271f1a;
+  --brand: #e08b5c;
+  --brand-soft: #2a1a12;
+  --brand-line: #4a2c1c;
+  --cheap: #7ba86f;
+  --cheap-soft: #12210f;
+  --dear: #e08b5c;
+  --dear-soft: #2a1a12;
+  --warn: #e0b35c;
+  --warn-soft: #2a2114;
+  --warn-line: #4a3a17;
+}
+
+body { font-size: 14px; }
+header { background: var(--bg); border-bottom: 1px solid var(--line); }
+.logo h1 { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 17px; font-weight: 500; }
+.logo-badge { background: transparent; color: var(--brand); border: 1px solid var(--brand-line); border-radius: 0; }
+
+.hero { grid-template-columns: 1.45fr .55fr; padding-top: 34px; }
+.hero h2 {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 27px; font-weight: 500; line-height: 1.34; letter-spacing: -.2px;
+}
+.hero h2 em { color: var(--brand); font-style: italic; }
+.hero .lead { font-size: 13.5px; line-height: 1.75; color: var(--muted); max-width: 58ch; }
+
+.kpis { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 22px; }
+.kpi { border: none; border-radius: 0; background: transparent; padding: 14px 0 14px 0; box-shadow: none; }
+.kpi + .kpi { border-left: 1px solid var(--line); padding-left: 18px; }
+.kpi .k { font-size: 11px; letter-spacing: .04em; color: var(--sub); }
+.kpi .v {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px; font-weight: 400; letter-spacing: -.5px;
+}
+.kpi .s { font-size: 10.5px; }
+
+.dist { border: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.dist .t { font-size: 11px; letter-spacing: .04em; }
+
+.caliber { border-radius: 0; background: transparent; border: 1px solid var(--line); border-left: 3px solid var(--brand); color: var(--muted); }
+.caliber.ok { background: transparent; border-color: var(--line); border-left-color: var(--brand); color: var(--muted); }
+.caliber b { color: var(--text); }
+
+.toolbar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.chip { border-radius: 0; border: none; border-bottom: 2px solid transparent; background: transparent; padding: 6px 8px; color: var(--muted); }
+.chip:hover { color: var(--text); border-color: var(--line); }
+.chip.on { background: transparent; border-bottom-color: var(--brand); color: var(--brand); font-weight: 600; }
+.chip .n { opacity: .55; }
+.search input, .sel { border-radius: 0; background: transparent; border: 1px solid var(--line); }
+
+/* 卡片改成报纸式竖列（hairline 分隔），避免四列网格的错位 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 0 30px;
+  border-top: 1px solid var(--line);
+}
+.card {
+  border: none; border-radius: 0; border-bottom: 1px solid var(--line);
+  background: transparent; box-shadow: none;
+  padding: 17px 0 15px; display: block;
+}
+.card:hover { transform: none; box-shadow: none; background: var(--card2); }
+.card .edge { display: none; }
+.card .top { margin-bottom: 8px; }
+.card .top > .badge {
+  display: inline-block; margin-top: 6px; background: transparent;
+  border: 1px solid currentColor; border-radius: 0; padding: 0 5px; font-size: 9.5px; font-weight: 500;
+}
+.nm { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 17px; font-weight: 500; }
+.meta { font-size: 10.5px; }
+.price { margin-bottom: 2px; }
+.price .n { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 400; }
+.act { margin: 8px 0; font-size: 12px; }
+.act .m { font-weight: 700; }
+.qbars { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line2); gap: 4px; }
+.qb .l { width: 48px; font-size: 10px; }
+.qb .track { height: 2px; }
+.qb .dot { width: 7px; height: 7px; top: -3px; border-radius: 50%; border: none; }
+.tags { margin-top: 8px; justify-content: flex-start; }
+.tag { background: transparent; border: 1px solid var(--line); border-radius: 0; color: var(--sub); font-size: 9px; }
+
+.modal { border-radius: 0; border: 1px solid var(--line); background: var(--bg); }
+.mhd { border-bottom: 1px solid var(--line); background: var(--bg); }
+.mhd h3 { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 500; }
+.mkpi div { border-radius: 0; background: transparent; border: none; border-left: 1px solid var(--line); }
+.mkpi div:first-child { border-left: none; }
+.mkpi .v { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 400; }
+.locrow input { border-radius: 0; background: transparent; }
+.locrow button { border-radius: 0; }
+.locnote { border-radius: 0; border-left: 3px solid var(--warn); }
+.foot { border-top: 1px solid var(--line); }
+
+@media (max-width: 980px) {
+  .card { grid-template-columns: 1fr; gap: 8px; }
+  .tags { justify-content: flex-start; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <div class="logo">
+      <div class="mark">团</div>
+      <div>
+        <h1>社区团购 · 团长经营诊断</h1>
+        <p>10 个运营模块 + 一个能用的诊断台</p>
+      </div>
+    </div>
+    <div class="hd-right">
+      <div class="stamp" id="stamp">2026-12-15 · 展示项目</div>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="tagline">知识库 + 诊断台</div>
+    <h2>一个团长的账，<em>自己算不清</em>。</h2>
+    <p class="lead">
+      这份文档说明：做过什么、证明了什么、为什么停，以及还剩下什么值得复用。
+      不是复盘检讨，是一次可核验的结项。
+    </p>
+    <div class="kpis">
+      <div class="kpi"><div class="k">运营模块</div><div class="v">10</div><div class="s">选品到合规</div></div>
+      <div class="kpi"><div class="k">知识库</div><div class="v">462 KB</div><div class="s">全链路 Skill</div></div>
+      <div class="kpi"><div class="k">看板</div><div class="v">5 维</div><div class="s">即时诊断</div></div>
+      <div class="kpi"><div class="k">可操作</div><div class="v">10 个字段</div><div class="s">改数即算</div></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" id="toc"><div class="t">目录</div><a href="#sec-1">先打开看板</a>
+<a class="lv3" href="#sec-2">→ 打开「团长经营诊断台」</a>
+<a href="#sec-3">一、这里有什么</a>
+<a href="#sec-4">二、看板怎么判</a>
+<a href="#sec-5">三、这个项目没做什么（诚实）</a>
+<a href="#sec-6">四、10 个知识模块</a>
+<a href="#sec-7">五、文件</a></nav>
+    <article id="doc"><h1>社区团购 · 团长经营诊断</h1>
+<blockquote>
+<p>10 个模块的社区团购运营知识库 + 一个<strong>能输入数据、立刻出诊断</strong>的看板。
+展示项目 —— 不是真实运营，也不接任何真实数据。</p>
+</blockquote>
+<hr />
+<h2 id="sec-1">先打开看板</h2>
+<h3 id="sec-2"><a href="board.html">→ 打开「团长经营诊断台」</a></h3>
+<p><img src="shots/board-default.png" alt="团长经营诊断台" /></p>
+<p><strong>可以随便改数字</strong>：流水、进货、损耗、其他费用、开团次数、群人数、跟团人数、复购人数、耗时、期望时薪。
+右边立刻重算：净利、净利率、毛利率、损耗率、复购率、净利/小时、单团净利、人均消费、群→跟团；
+再给出 <strong>5 维诊断</strong>、<strong>「如果只改一件事」</strong>（带具体金额）。可以复制文本、打印 / 存 PDF。</p>
+<hr />
+<h2 id="sec-3">一、这里有什么</h2>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>说明</th>
+<th>规模</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>10 个运营模块</strong></td>
+<td>选品 / 团长运营 / 获客留存 / 供应链 / 仓配 / 营销 / 售后 / 数据 / 财务 / 合规</td>
+<td><strong>462 KB</strong></td>
+</tr>
+<tr>
+<td><strong>团长经营诊断台</strong></td>
+<td>纯前端、零依赖、可输入、即时诊断</td>
+<td>1 个页面</td>
+</tr>
+<tr>
+<td><strong>S1 产品定义</strong></td>
+<td>社区团购团长经营诊断 Agent（P0=团长，Workflow 模式，只建议不执行）</td>
+<td>7.5 KB</td>
+</tr>
+<tr>
+<td><strong>个人团长手册</strong>（INDEX）</td>
+<td>从 0 到第一单 + 数据台账模板</td>
+<td>3.8 KB</td>
+</tr>
+<tr>
+<td><strong>边界案例库</strong>（EDGE-CASES）</td>
+<td>真实业务冲突的判定与处理</td>
+<td>26 KB</td>
+</tr>
+<tr>
+<td>README</td>
+<td>平台运营视角的全链路知识库</td>
+<td>35 KB</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-4">二、看板怎么判</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>指标</th>
+<th>绿</th>
+<th>黄</th>
+<th>红</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>盈利</td>
+<td>净利率</td>
+<td>≥15%</td>
+<td>8%–15%</td>
+<td>&lt;8%</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>毛利率</td>
+<td>≥30%</td>
+<td>20%–30%</td>
+<td>&lt;20%</td>
+</tr>
+<tr>
+<td>损耗</td>
+<td>损耗 ÷ 进货成本</td>
+<td>≤3%</td>
+<td>3%–8%</td>
+<td>&gt;8%</td>
+</tr>
+<tr>
+<td>留存</td>
+<td>当月买≥2次 ÷ 跟团人数</td>
+<td>≥40%</td>
+<td>20%–40%</td>
+<td>&lt;20%</td>
+</tr>
+<tr>
+<td>效率</td>
+<td>净利/小时 ÷ 期望时薪</td>
+<td>≥1.0</td>
+<td>0.5–1.0</td>
+<td>&lt;0.5</td>
+</tr>
+</tbody>
+</table>
+<p>每维 20 分（绿 20 / 黄 10 / 红 0），满分 100：<strong>≥80 健康 · 50–79 需关注 · &lt;50 高风险</strong>。</p>
+<blockquote>
+<p>阈值是<strong>演示用</strong>，不是行业定律。库里自己也写了：所有行业数字均为公开资料推算，未经验证。</p>
+</blockquote>
+<hr />
+<h2 id="sec-5">三、这个项目<strong>没做</strong>什么（诚实）</h2>
+<ul>
+<li><strong>不是</strong>一个真实运营的社区团购平台；没有真实商户数据。</li>
+<li>看板是<strong>规则版演示</strong>——不是 S1 里描述的那个「AI 对话 Agent」。S1 完成于 2026-07-06，<strong>对话版还没建</strong>。</li>
+<li>不做自动执行（调价/下单）、不接 POS/ERP、不做多商户、不做财务记账。</li>
+<li>库里所有行业数字都是估算值，<strong>不能直接引用做决策</strong>。</li>
+</ul>
+<hr />
+<h2 id="sec-6">四、10 个知识模块</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>模块</th>
+<th>回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>选品策略</td>
+<td>卖什么、怎么定价、哪些品类新手别碰</td>
+</tr>
+<tr>
+<td>02</td>
+<td>团长运营</td>
+<td>团长怎么分级、怎么激励、怎么培训</td>
+</tr>
+<tr>
+<td>03</td>
+<td>获客与留存</td>
+<td>拉新渠道、社群运营、用户分层与复购</td>
+</tr>
+<tr>
+<td>04</td>
+<td>供应链与采购</td>
+<td>供应商怎么选、怎么谈判、怎么评分</td>
+</tr>
+<tr>
+<td>05</td>
+<td>仓储与物流</td>
+<td>仓配怎么设计、时效与成本怎么管</td>
+</tr>
+<tr>
+<td>06</td>
+<td>营销与促销</td>
+<td>活动怎么策划、爆品怎么打、ROI 怎么算</td>
+</tr>
+<tr>
+<td>07</td>
+<td>售后与客服</td>
+<td>退换货、投诉升级、危机公关</td>
+</tr>
+<tr>
+<td>08</td>
+<td>数据与增长</td>
+<td>指标口径、AARRR、数据驱动决策</td>
+</tr>
+<tr>
+<td>09</td>
+<td>财务与结算</td>
+<td>盈利模型、佣金结算、资金流</td>
+</tr>
+<tr>
+<td>10</td>
+<td>风险与合规</td>
+<td>食品安全、法律风险、危机预案</td>
+</tr>
+</tbody>
+</table>
+<p><strong>个人团长</strong>请先读 <a href="INDEX.md">INDEX.md</a>：三件事（话术 / 品类纪律 / 红线）+ 从 0 到第一单的步骤。</p>
+<hr />
+<h2 id="sec-7">五、文件</h2>
+<pre><code>dashboard/index.html   诊断台（可操作）
+docs/                  GitHub Pages 产物（展示页 + 诊断台）
+showcase/              展示页模板与构建器
+skills/                10 个 SKILL.md（462 KB）
+S1_产品定义/           产品定义 + 过程记录
+EDGE-CASES.md          边界案例库
+INDEX.md               个人团长手册
+README.md              全链路知识库（平台视角）
+_archive/              旧备份（原样保留）
+</code></pre>
+</article>
+  </div>
+
+  <div class="foot">
+    <div><b>来源</b>：本项目 4 个目录、38 份文档合并压缩；原始过程文档在仓库 <code>_归档/</code>，结论已进正文。</div>
+    <div><b>为什么公开</b>：结项记录本身是能力证据——能写下"为什么停"比"继续硬撑"难。线上站的真实数据来自站点自身披露（2026-06-30 源数据检查、2026-07-10 内部复盘）。</div>
+    <div><b>未做</b>：<code>aicodingpricing.com</code> 源码不在本机，页面外露的运营数据尚未撤除（清单见仓库内文件，属内部事项）。</div>
+  </div>
+</div>
+
+<script>
+/* 主题 */
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('station-theme'); } catch (e) {}
+  if (!saved) saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+document.getElementById('themeBtn').onclick = function () {
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  try { localStorage.setItem('station-theme', cur); } catch (e) {}
+};
+
+/* 当前小节高亮 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = map[en.target.id];
+      if (a) a.classList.add('on');
+    });
+  }, { rootMargin: '-70px 0px -70% 0px' });
+  document.querySelectorAll('article h2,article h3').forEach(function (h) { obs.observe(h); });
+})();
+</script>
+</body>
+</html>
